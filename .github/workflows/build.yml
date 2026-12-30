@@ -3,7 +3,7 @@ name: Compilar Forja SX2
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, diagnostico-mtgs-1.15]
     paths-ignore:
       - 'MD/**'
       - '**/*.md'
