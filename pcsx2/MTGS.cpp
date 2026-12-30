@@ -1037,6 +1037,13 @@ MTGS::RingEnd MTGS::RingLoop(bool resume)
 							s_ReadPos.store(s_WritePos.load(std::memory_order_acquire), std::memory_order_release);
 							continue;
 #else
+							// Diagnóstico ForjaSX2 1.15: registrar comandos inválidos en la cola MTGS.
+							// No corregir posiciones ni alterar el flujo: conservar el comportamiento original.
+#if defined(PCSX2_PS4)
+							Console.Error("MTGS orden rara: cmd=%x datos=%x,%x,%x leyendo=%x escrito=%x incremento=%u",
+								tag.command, tag.data[0], tag.data[1], tag.data[2],
+								local_ReadPos, s_WritePos.load(std::memory_order_acquire), ringposinc);
+#endif
 							// Optimized performance in non-Dev builds.
 							jNO_DEFAULT;
 #endif
