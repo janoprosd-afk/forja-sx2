@@ -421,8 +421,14 @@ void GSTextureReplacements::Initialize()
 {
 	s_current_serial = VMManager::GetDiscSerial();
 
-	if (GSConfig.DumpReplaceableTextures || GSConfig.LoadTextureReplacements)
+	// The worker is only needed for dumping, asynchronous replacement loads,
+	// or precaching. Synchronous replacements do not need a background thread.
+	if (GSConfig.DumpReplaceableTextures ||
+		(GSConfig.LoadTextureReplacements && GSConfig.LoadTextureReplacementsAsync) ||
+		GSConfig.PrecacheTextureReplacements)
+	{
 		StartWorkerThread();
+	}
 
 	ReloadReplacementMap();
 }
@@ -603,10 +609,13 @@ void GSTextureReplacements::ReloadReplacementMap()
 
 void GSTextureReplacements::UpdateConfig(Pcsx2Config::GSOptions& old_config)
 {
-	// get rid of worker thread if it's no longer needed
-	if (s_worker_thread_running && !GSConfig.DumpReplaceableTextures && !GSConfig.LoadTextureReplacements)
+	// Keep the worker only for operations that actually enqueue background work.
+	const bool needs_worker = GSConfig.DumpReplaceableTextures ||
+		(GSConfig.LoadTextureReplacements && GSConfig.LoadTextureReplacementsAsync) ||
+		GSConfig.PrecacheTextureReplacements;
+	if (s_worker_thread_running && !needs_worker)
 		StopWorkerThread();
-	if (!s_worker_thread_running && (GSConfig.DumpReplaceableTextures || GSConfig.LoadTextureReplacements))
+	if (!s_worker_thread_running && needs_worker)
 		StartWorkerThread();
 
 	if ((!GSConfig.DumpReplaceableTextures && old_config.DumpReplaceableTextures) ||
