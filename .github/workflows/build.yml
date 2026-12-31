@@ -3,7 +3,7 @@ name: Compilar Forja SX2
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, fix/texture-replacements-sync-ps4]
     paths-ignore:
       - 'MD/**'
       - '**/*.md'
