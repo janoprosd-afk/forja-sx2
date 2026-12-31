@@ -717,6 +717,15 @@ void VMManager::LoadCoreSettings(SettingsInterface& si)
 		EmuConfig.GS.LoadTextureReplacements = false;
 		EmuConfig.GS.PrecacheTextureReplacements = false;
 	}
+
+	// Forja SX2 PS4: avoid the asynchronous replacement-texture worker path while
+	// validating texture packs. On this port, synchronous loading is safer and
+	// prevents a bad async/cache interaction from closing the emulator at boot.
+	if (EmuConfig.GS.LoadTextureReplacements)
+	{
+		EmuConfig.GS.LoadTextureReplacementsAsync = false;
+		EmuConfig.GS.PrecacheTextureReplacements = false;
+	}
 #endif
 }
 
